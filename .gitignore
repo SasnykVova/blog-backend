@@ -1,0 +1,39 @@
+# Dependencies
+node_modules
+/coverage
+
+# Testing
+.nyc_output
+
+# Optional npm cache files
+.npm
+
+# Logs
+*.log
+npm-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# Environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Project lock files
+package-lock.json
+yarn.lock
+npm-shrinkwrap.json
+
+# IDE and Editor files
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Misc
+pids
+*.pid
+*.seed
+*.gz
