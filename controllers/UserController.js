@@ -38,10 +38,11 @@ export const register = async (req, res) => {
       {
         _id: user._id,
       },
-      "super-secret-key",
+      token,
+      process.env.JWT_SECRET,
       {
         expiresIn: "30d",
-      }
+      },
     );
 
     const { passwordHash, ...userData } = user._doc;
@@ -70,7 +71,7 @@ export const login = async (req, res) => {
 
     const isValidPass = await bcrypt.compare(
       req.body.password,
-      user._doc.passwordHash
+      user._doc.passwordHash,
     );
     if (!isValidPass) {
       return res.status(400).json({
@@ -82,10 +83,11 @@ export const login = async (req, res) => {
       {
         _id: user._id,
       },
-      "super-secret-key",
+      token,
+      process.env.JWT_SECRET,
       {
         expiresIn: "30d",
-      }
+      },
     );
 
     const { passwordHash, ...userData } = user._doc;
@@ -121,6 +123,36 @@ export const getMe = async (req, res) => {
     console.log(error);
     res.status(500).json({
       message: "Get profile info failed",
+    });
+  }
+};
+
+export const updateMe = async (req, res) => {
+  try {
+    const userId = req.userId;
+
+    const updatedUser = await UserModel.findByIdAndUpdate(
+      userId,
+      {
+        fullName: req.body.fullName,
+        email: req.body.email,
+        avatarUrl: req.body.avatarUrl,
+      },
+      {
+        new: true,
+        select: "_id fullName email avatarUrl",
+      },
+    );
+
+    if (!updatedUser) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    res.json(updatedUser);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      message: "Update profile info failed",
     });
   }
 };

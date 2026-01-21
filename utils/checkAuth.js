@@ -5,7 +5,7 @@ export default (req, res, next) => {
 
   if (token) {
     try {
-      const decoded = jwt.verify(token, "super-secret-key");
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
       req.userId = decoded._id;
       next();

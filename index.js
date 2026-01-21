@@ -1,25 +1,46 @@
 import express from "express";
 import mongoose from "mongoose";
 import multer from "multer";
+import cors from "cors";
+import fs from "fs";
 
 import {
   registerValidation,
   loginValidation,
   postCreateValidation,
+  createCommentValidator,
+  updateUserValidator,
 } from "./validations.js";
 
 import { checkAuth, handleValidationErrors } from "./utils/index.js";
 
-import { UserController, PostController } from "./controllers/index.js";
+import dotenv from "dotenv";
+dotenv.config();
+
+import {
+  UserController,
+  PostController,
+  CommentController,
+} from "./controllers/index.js";
 
 mongoose
-  .connect(
-    "mongodb+srv://sasnykvova_db_user:wRJjLSX8xa3VDSZm@cluster0.p0zctbr.mongodb.net/blog?appName=Cluster0"
-  )
+  .connect(process.env.MONGO_URI)
   .then(() => console.log("DB connection success!"))
   .catch((error) => console.error(error));
 
 const app = express();
+
+if (!fs.existsSync("uploads")) {
+  fs.mkdirSync("uploads");
+}
+
+app.use(
+  cors({
+    origin: [process.env.CLIENT_URL],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  }),
+);
 
 const storage = multer.diskStorage({
   destination: (_req, _file, callback) => {
@@ -34,27 +55,37 @@ const upload = multer({ storage });
 
 app.use(express.json());
 
-const PORT = 3003;
+const PORT = process.env.PORT || 3003;
 
 app.post(
   "/login",
   loginValidation,
   handleValidationErrors,
-  UserController.login
+  UserController.login,
 );
 app.post(
   "/register",
   registerValidation,
   handleValidationErrors,
-  UserController.register
+  UserController.register,
 );
 app.get("/me", checkAuth, UserController.getMe);
+
+app.put(
+  "/me",
+  checkAuth,
+  updateUserValidator,
+  handleValidationErrors,
+  UserController.updateMe,
+);
 
 app.post("/uploads", checkAuth, upload.single("image"), (req, res) => {
   res.json({
     url: `/uploads/${req.file.originalname}`,
   });
 });
+
+app.use("/uploads", express.static("uploads"));
 
 app.get("/posts", PostController.getAll);
 app.get("/posts/:id", PostController.getOne);
@@ -63,7 +94,7 @@ app.post(
   checkAuth,
   postCreateValidation,
   handleValidationErrors,
-  PostController.create
+  PostController.create,
 );
 app.delete("/posts/:id", checkAuth, PostController.remove);
 app.patch(
@@ -71,8 +102,21 @@ app.patch(
   checkAuth,
   postCreateValidation,
   handleValidationErrors,
-  PostController.update
+  PostController.update,
 );
+
+app.post(
+  "/:postId/comments",
+  checkAuth,
+  createCommentValidator,
+  handleValidationErrors,
+  CommentController.create,
+);
+
+app.get("/:postId/comments", CommentController.getCommentsByPostId);
+app.get("/comments", CommentController.getRecentCommnets);
+
+app.get("/tags", PostController.getPopularTags);
 
 app.listen(PORT, (error) => {
   if (error) {
