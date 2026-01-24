@@ -36,7 +36,13 @@ if (!process.env.VERCEL) {
   }
 }
 
-app.use(cors({ origin: "*", credentials: true }));
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL,
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  }),
+);
 
 const storage = multer.diskStorage({
   destination: (_req, _file, callback) => {
