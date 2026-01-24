@@ -30,10 +30,11 @@ mongoose
 
 const app = express();
 
-if (!fs.existsSync("uploads")) {
-  fs.mkdirSync("uploads");
+if (!process.env.VERCEL) {
+  if (!fs.existsSync("uploads")) {
+    fs.mkdirSync("uploads");
+  }
 }
-
 app.use(
   cors({
     origin: process.env.CLIENT_URL,
@@ -51,7 +52,9 @@ const storage = multer.diskStorage({
   },
 });
 
-const upload = multer({ storage });
+const upload = multer({
+  storage: multer.memoryStorage(),
+});
 
 app.use(express.json());
 
@@ -79,11 +82,17 @@ app.put(
 
 app.post("/uploads", checkAuth, upload.single("image"), (req, res) => {
   res.json({
-    url: `/uploads/${req.file.originalname}`,
+    message: "File received, but not stored",
+    filename: req.file.originalname,
   });
 });
 
-app.use("/uploads", express.static("uploads"));
+// app.post("/uploads", checkAuth, upload.single("image"), (req, res) => {
+//   res.json({
+//     url: `/uploads/${req.file.originalname}`,
+//   });
+// });
+// app.use("/uploads", express.static("uploads"));
 
 app.get("/posts", PostController.getAll);
 app.get("/posts/:id", PostController.getOne);
