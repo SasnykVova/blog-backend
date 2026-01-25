@@ -44,6 +44,10 @@ app.use(
   }),
 );
 
+app.options("*", (req, res) => {
+  res.sendStatus(200);
+});
+
 const storage = multer.diskStorage({
   destination: (_req, _file, callback) => {
     callback(null, "uploads");
