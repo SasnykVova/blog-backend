@@ -23,6 +23,9 @@ import {
   CommentController,
 } from "./controllers/index.js";
 
+import { v2 as cloudinary } from "cloudinary";
+import { CloudinaryStorage } from "multer-storage-cloudinary";
+
 mongoose
   .connect(process.env.MONGO_URI)
   .then(() => console.log("DB connection success!"))
@@ -52,24 +55,21 @@ app.use(cors(corsOptions));
 
 app.options(/.*/, cors(corsOptions));
 
-if (!process.env.VERCEL) {
-  if (!fs.existsSync("uploads")) {
-    fs.mkdirSync("uploads");
-  }
-}
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
 
-const storage = multer.diskStorage({
-  destination: (_req, _file, callback) => {
-    callback(null, "uploads");
-  },
-  filename: (_req, file, callback) => {
-    callback(null, file.originalname);
+const storage = new CloudinaryStorage({
+  cloudinary: cloudinary,
+  params: {
+    folder: "blog-uploads",
+    allowed_formats: ["jpg", "png", "jpeg", "webp"],
   },
 });
 
-const upload = multer({
-  storage: multer.memoryStorage(),
-});
+const upload = multer({ storage });
 
 app.use(express.json());
 
@@ -102,12 +102,11 @@ app.post("/uploads", checkAuth, upload.single("image"), (req, res) => {
   });
 });
 
-// app.post("/uploads", checkAuth, upload.single("image"), (req, res) => {
-//   res.json({
-//     url: `/uploads/${req.file.originalname}`,
-//   });
-// });
-// app.use("/uploads", express.static("uploads"));
+app.post("/uploads", checkAuth, upload.single("image"), (req, res) => {
+  res.json({
+    url: req.file.path,
+  });
+});
 
 app.get("/posts", PostController.getAll);
 app.get("/posts/:id", PostController.getOne);
