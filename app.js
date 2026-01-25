@@ -41,6 +41,8 @@ const corsOptions = {
 
 app.use(cors(corsOptions));
 
+app.options(/.*/, cors(corsOptions));
+
 if (!process.env.VERCEL) {
   if (!fs.existsSync("uploads")) {
     fs.mkdirSync("uploads");
