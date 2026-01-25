@@ -31,9 +31,18 @@ mongoose
 const app = express();
 
 const corsOptions = {
-  origin: [
-    "https://blog-frontend-1unx19oh0-volodymyrs-projects-67ed7c3c.vercel.app",
-  ],
+  origin: function (origin, callback) {
+    if (!origin) return callback(null, true);
+
+    const isVercel = origin.endsWith(".vercel.app");
+    const isLocal = origin.startsWith("http://localhost");
+
+    if (isVercel || isLocal) {
+      callback(null, true);
+    } else {
+      callback(new Error("Not allowed by CORS"));
+    }
+  },
   credentials: true,
   allowedHeaders: ["Content-Type", "Authorization"],
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
