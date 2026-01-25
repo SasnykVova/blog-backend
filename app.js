@@ -96,13 +96,10 @@ app.put(
 );
 
 app.post("/uploads", checkAuth, upload.single("image"), (req, res) => {
-  res.json({
-    message: "File received, but not stored",
-    filename: req.file.originalname,
-  });
-});
+  if (!req.file) {
+    return res.status(400).json({ message: "Файл не завантажено" });
+  }
 
-app.post("/uploads", checkAuth, upload.single("image"), (req, res) => {
   res.json({
     url: req.file.path,
   });
