@@ -30,26 +30,22 @@ mongoose
 
 const app = express();
 
+const corsOptions = {
+  origin: [
+    "https://blog-frontend-1unx19oh0-volodymyrs-projects-67ed7c3c.vercel.app",
+  ],
+  credentials: true,
+  allowedHeaders: ["Content-Type", "Authorization"],
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+};
+
+app.use(cors(corsOptions));
+
 if (!process.env.VERCEL) {
   if (!fs.existsSync("uploads")) {
     fs.mkdirSync("uploads");
   }
 }
-
-app.use(
-  cors({
-    origin: process.env.CLIENT_URL,
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  }),
-);
-
-app.use((req, res, next) => {
-  if (req.method === "OPTIONS") {
-    return res.sendStatus(200);
-  }
-  next();
-});
 
 const storage = multer.diskStorage({
   destination: (_req, _file, callback) => {
